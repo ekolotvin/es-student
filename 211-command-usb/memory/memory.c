@@ -9,6 +9,12 @@
 #include <stdlib.h>
 #include "command.h"
 #include "device.h"
+#include "led.h"
+#include "hardware/gpio.h"
+
+#define VECTOR_TABLE 0x10000100
+#define GPIO_IN_ADDR 0xd0000004
+
 int main(void);
 
 uint32_t data_variable = 100;
@@ -244,4 +250,46 @@ void fw_info(void)
 
     // Освобождаем выделенную память
     free(heap_variable);
+}
+
+
+void boot_info(void)
+{
+    // Указатель на таблицу векторов
+    const uint32_t *vectors =
+        (const uint32_t *)VECTOR_TABLE;
+
+    // Первые два слова таблицы
+    uint32_t stack_top = vectors[0];
+    uint32_t reset_handler = vectors[1];
+
+    // Указатель на регистр GPIO_IN
+    volatile const uint32_t *gpio_in =
+        (volatile const uint32_t *)GPIO_IN_ADDR;
+
+    // Получаем состояние вывода светодиода
+    uint32_t level = (*gpio_in >> led_pin()) & 1u;
+
+    // Информация о таблице векторов
+    printf("vector table   0x%08x\n",
+           (unsigned)VECTOR_TABLE);
+
+    printf("  stack top    0x%08x\n",
+           (unsigned)stack_top);
+
+    printf("  reset        0x%08x\n",
+           (unsigned)reset_handler);
+
+    printf("  reset (even) 0x%08x\n",
+           (unsigned)(reset_handler & ~1u));
+
+    // Информация о регистре GPIO_IN
+    printf("gpio in        0x%08x\n",
+           (unsigned)GPIO_IN_ADDR);
+
+    printf("  led bit      %u\n",
+           (unsigned)level);
+
+    printf("  gpio_get     %u\n",
+           (unsigned)gpio_get(led_pin()));
 }
