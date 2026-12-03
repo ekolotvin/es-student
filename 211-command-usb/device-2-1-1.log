@@ -3,26 +3,26 @@
 устройство: 2e8a:000a
 серийный номер: E66098F29B1E9732
 порт: /dev/ttyACM0
-начало: 2026-12-03T14:32:26
+начало: 2026-12-03T14:38:31
    0.000 --> enable
-   0.133 <-- enable
-   0.134 <-- dbg read_line:110 got enable
-   0.134 <-- inf cmd_enable:35 led on
-   2.136 --> disable
-   2.294 <-- disable
-   2.294 <-- dbg read_line:110 got disable
-   2.295 <-- inf cmd_disable:41 led off
-   4.298 --> info
-   4.395 <-- info
-   4.395 <-- dbg read_line:110 got info
-   4.395 <-- project: 211-command-usb
-   4.396 <-- repo: https://github.com/ekolotvin/es-student
-   4.396 <-- board: pico
-   4.396 <-- serial: E66098F29B1E9732
-   4.396 <-- chip: manufacturer 0x927, part 0x0002, revision 1
-   4.397 <-- pico-sdk: 2.3.0
-   6.399 --> nosuchcommand
-   6.676 <-- nosuchcommand
-   6.676 <-- dbg read_line:110 got nosuchcommand
-   6.677 <-- err handle_command:88 unknown command: nosuchcommand
+   0.129 <-- enable
+   0.130 <-- dbg read_line:110 got enable
+   0.130 <-- inf cmd_enable:35 led on
+   2.133 --> disable
+   2.290 <-- disable
+   2.290 <-- dbg read_line:110 got disable
+   2.291 <-- inf cmd_disable:41 led off
+   4.294 --> info
+   4.390 <-- info
+   4.391 <-- dbg read_line:110 got info
+   4.392 <-- project: 211-command-usb
+   4.392 <-- repo: https://github.com/ekolotvin/es-student
+   4.393 <-- board: pico
+   4.393 <-- serial: E66098F29B1E9732
+   4.394 <-- chip: manufacturer 0x927, part 0x0002, revision 1
+   4.394 <-- pico-sdk: 2.3.0
+   6.397 --> nosuchcommand
+   6.672 <-- nosuchcommand
+   6.672 <-- dbg read_line:110 got nosuchcommand
+   6.673 <-- err handle_command:88 unknown command: nosuchcommand
 итог: отправлено команд 4, принято строк 17
