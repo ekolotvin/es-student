@@ -6,8 +6,13 @@
 
 #include "hardware/regs/addressmap.h"
 #include "pico/stdlib.h"
+#include <stdlib.h>
+#include "command.h"
+#include "device.h"
+int main(void);
 
-
+uint32_t data_variable = 100;
+uint32_t bss_variable;
 // Символы линкера
 
 extern char __flash_binary_start;
@@ -142,4 +147,101 @@ void mem_info(void)
 
     printf("  ram free    %8u for heap and %u for stack\n",
            heap_size, stack_size);
+}
+
+void fw_info(void)
+{
+    // Увеличиваем глобальные переменные
+    data_variable++;
+    bss_variable++;
+
+    // Адреса машинного кода функций
+    uint16_t *main_code =
+        (uint16_t *)((uintptr_t)main & ~1u);
+
+    uint16_t *fw_info_code =
+        (uint16_t *)((uintptr_t)fw_info & ~1u);
+
+    // Переменная на стеке
+    uint32_t stack_variable = 1946;
+
+    // Выделение памяти в куче
+    uint32_t *heap_variable = malloc(sizeof(uint32_t));
+
+    if (heap_variable != NULL)
+    {
+        *heap_variable = 1951;
+    }
+
+    // Заголовок таблицы
+    printf("object          address     value\n");
+
+    // Адреса функций и первые полуслова кода
+    printf("%-15s 0x%08x  0x%04x\n",
+           "main",
+           (unsigned)(uintptr_t)main,
+           (unsigned)*main_code);
+
+    printf("%-15s 0x%08x  0x%04x\n",
+           "fw_info",
+           (unsigned)(uintptr_t)fw_info,
+           (unsigned)*fw_info_code);
+
+    // Адрес таблицы команд
+    printf("%-15s 0x%08x\n",
+           "commands",
+           (unsigned)(uintptr_t)commands);
+
+    // Адреса обработчиков команд
+    for (uint i = 0; i < command_count; i++)
+    {
+        printf("- %-13s 0x%08x\n",
+               commands[i].name,
+               (unsigned)(uintptr_t)commands[i].handler);
+    }
+
+    // Константы устройства
+    printf("%-15s 0x%08x  %s\n",
+           "DEVICE_PROJECT",
+           (unsigned)(uintptr_t)DEVICE_PROJECT,
+           DEVICE_PROJECT);
+
+    printf("%-15s 0x%08x  %s\n",
+           "DEVICE_BOARD",
+           (unsigned)(uintptr_t)DEVICE_BOARD,
+           DEVICE_BOARD);
+
+    // Глобальная переменная в .data
+    printf("%-15s 0x%08x  %u\n",
+           "data_variable",
+           (unsigned)(uintptr_t)&data_variable,
+           (unsigned)data_variable);
+
+    // Глобальная переменная в .bss
+    printf("%-15s 0x%08x  %u\n",
+           "bss_variable",
+           (unsigned)(uintptr_t)&bss_variable,
+           (unsigned)bss_variable);
+
+    // Локальная переменная на стеке
+    printf("%-15s 0x%08x  %u\n",
+           "stack_variable",
+           (unsigned)(uintptr_t)&stack_variable,
+           (unsigned)stack_variable);
+
+    // Блок памяти в куче
+    if (heap_variable != NULL)
+    {
+        printf("%-15s 0x%08x  %u\n",
+               "heap_variable",
+               (unsigned)(uintptr_t)heap_variable,
+               (unsigned)*heap_variable);
+    }
+    else
+    {
+        printf("heap_variable   allocation failed\n");
+    }
+
+    // Освобождаем выделенную память
+    free(heap_variable);
 }
