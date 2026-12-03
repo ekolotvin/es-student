@@ -264,8 +264,8 @@ void boot_info(void)
     uint32_t reset_handler = vectors[1];
 
     // Указатель на регистр GPIO_IN
-    volatile const uint32_t *gpio_in =
-        (volatile const uint32_t *)GPIO_IN_ADDR;
+    volatile uint32_t *gpio_in =
+        (volatile uint32_t *)GPIO_IN_ADDR;
 
     // Получаем состояние вывода светодиода
     uint32_t level = (*gpio_in >> led_pin()) & 1u;
