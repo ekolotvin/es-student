@@ -4,6 +4,7 @@
 #include "led.h"
 #include "log.h"
 #include "device.h"
+#include "command.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -16,6 +17,8 @@ const uint DEBOUNCE_MS = 20;
 char line[LINE_SIZE];
 uint line_length = 0;
 
+
+// Антидребезг кнопки
 bool get_button_debounce(uint pin)
 {
     bool state = gpio_get(pin);
@@ -23,31 +26,70 @@ bool get_button_debounce(uint pin)
     return state && gpio_get(pin);
 }
 
+
+// Обработчики команд
+
+void cmd_enable(void)
+{
+    led_set(true);
+    LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+}
+
+void cmd_disable(void)
+{
+    led_set(false);
+    LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+}
+
+void cmd_info(void)
+{
+    device_info();
+}
+
+void cmd_version(void)
+{
+    log_version();
+}
+
+void cmd_ping(void)
+{
+    printf("pong\n");
+}
+
+
+// Таблица команд
+
+const struct command_t commands[] = {
+    { "enable",  cmd_enable  },
+    { "disable", cmd_disable },
+    { "info",    cmd_info    },
+    { "version", cmd_version },
+    { "ping",    cmd_ping    },
+};
+
+
+// Поиск команды в таблице
+
 void handle_command(const char *command)
 {
-    if (strcmp(command, "enable") == 0)
+    for (uint i = 0; i < COMMAND_COUNT; i++)
     {
-        led_set(true);
-        LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+        if (strcmp(command, commands[i].name) == 0)
+        {
+            if (commands[i].handler != NULL)
+            {
+                commands[i].handler();
+            }
+
+            return;
+        }
     }
-    else if (strcmp(command, "disable") == 0)
-    {
-        led_set(false);
-        LOG_INF("led %s\n", led_is_on() ? "on" : "off");
-    }
-    else if (strcmp(command, "info") == 0)
-    {
-        device_info();
-    }
-    else if (strcmp(command, "version") == 0)
-    {
-        log_version();
-    }
-    else
-    {
-        LOG_ERR("unknown command: %s\n", command);
-    }
+
+    LOG_ERR("unknown command: %s\n", command);
 }
+
+
+// Приём строки по USB
 
 void read_line(void)
 {
@@ -80,6 +122,9 @@ void read_line(void)
         putchar(symbol);
     }
 }
+
+
+// Главный цикл
 
 int main(void)
 {
