@@ -5,3 +5,5 @@
 [![2.2.3 Цена вычислений](https://github.com/ekolotvin/es-student/actions/workflows/check-2-2-3.yml/badge.svg)](https://github.com/ekolotvin/es-student/actions/workflows/check-2-2-3.yml)
 
 [![2.2.4 Профилирование](https://github.com/ekolotvin/es-student/actions/workflows/check-2-2-4.yml/badge.svg)](https://github.com/ekolotvin/es-student/actions/workflows/check-2-2-4.yml)
+
+[![2.2.5 Частота ядра](https://github.com/ekolotvin/es-student/actions/workflows/check-2-2-5.yml/badge.svg)](https://github.com/ekolotvin/es-student/actions/workflows/check-2-2-5.yml)
