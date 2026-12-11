@@ -1,4 +1,4 @@
-#include "profiling.h"
+#include "profiling/profiling.h"
 
 #include "pico/stdlib.h"
 
@@ -50,6 +50,7 @@ void profiling_stopwatch_init(uint32_t id,
     };
 }
 
+#if PROFILING_ENABLED
 
 void profiling_start(uint32_t id)
 {
@@ -100,6 +101,7 @@ void profiling_stop(uint32_t id)
     sw->running = false;
 }
 
+#endif
 
 bool profiling_get(uint32_t id,
                    profiling_result_t *result)

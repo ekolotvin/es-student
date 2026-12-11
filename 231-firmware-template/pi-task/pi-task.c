@@ -1,6 +1,6 @@
 #include "pi-task.h"
 
-#include "pico/stdlib.h"
+#include "systime/systime.h"
 
 
 // Один член ряда: около 585 тактов.
@@ -44,7 +44,7 @@ bool pi_task_start(uint32_t terms)
 
     pi_result = 0.0;
 
-    pi_start_us = time_us_64();
+    pi_start_us = systime_us();
 
     pi_end_us = 0;
 
@@ -84,7 +84,7 @@ void pi_task_handle(void)
     {
         pi_result = 4.0 * pi_sum;
 
-        pi_end_us = time_us_64();
+        pi_end_us = systime_us();
 
         pi_state = PI_STATE_DONE;
     }
