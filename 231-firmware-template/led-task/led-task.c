@@ -1,5 +1,5 @@
 #include "led-task.h"
-
+#include "systime/systime.h"
 #include "pico/stdlib.h"
 
 
@@ -10,28 +10,6 @@ static led_state_t led_state = LED_STATE_OFF;
 static uint32_t led_period_ms = 1000;
 
 static uint64_t last_toggle_us = 0;
-
-
-static bool period_elapsed(uint64_t *last_us,
-                           uint64_t period_us)
-{
-    uint64_t now_us = time_us_64();
-
-    if (now_us - *last_us < period_us)
-    {
-        return false;
-    }
-
-    *last_us += period_us;
-
-    // Пропущенные переключения не догоняем
-    if (now_us - *last_us >= period_us)
-    {
-        *last_us = now_us;
-    }
-
-    return true;
-}
 
 
 void led_task_init(void)
@@ -68,7 +46,7 @@ void led_task_set_state(led_state_t state)
 
             gpio_put(LED_PIN, true);
 
-            last_toggle_us = time_us_64();
+            last_toggle_us = systime_us();
 
             break;
     }
@@ -90,7 +68,7 @@ bool led_task_set_period_ms(uint32_t period_ms)
 
     led_period_ms = period_ms;
 
-    last_toggle_us = time_us_64();
+    last_toggle_us = systime_us();
 
     return true;
 }
@@ -114,7 +92,7 @@ void led_task_handle(void)
 
         case LED_STATE_BLINK:
 
-            if (period_elapsed(
+            if (systime_period_elapsed(
                 &last_toggle_us,
                 (uint64_t)led_period_ms * 1000 / 2))
             {
