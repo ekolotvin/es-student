@@ -19,6 +19,8 @@ add_executable(${PROJECT_NAME}
 
     ${CMAKE_CURRENT_SOURCE_DIR}/button-task/button-task.c
 
+    ${CMAKE_CURRENT_SOURCE_DIR}/pi-task/pi-task.c
+
     ${CMAKE_CURRENT_SOURCE_DIR}/logging/log.c
 
     ${CMAKE_CURRENT_SOURCE_DIR}/device/device.c
@@ -37,6 +39,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/led-task
 
     ${CMAKE_CURRENT_SOURCE_DIR}/button-task
+
+    ${CMAKE_CURRENT_SOURCE_DIR}/pi-task
 
     ${CMAKE_CURRENT_SOURCE_DIR}/logging
 
