@@ -1,4 +1,4 @@
-#include "api.h"
+#include "api-commands.h"
 
 #include "device/device.h"
 #include "profiling/profiling.h"
@@ -6,9 +6,9 @@
 
 #include "firmware.h"
 
-#include "led-task.h"
-#include "button-task.h"
-#include "pi-task.h"
+#include "led-task/led-task.h"
+#include "button-task/button-task.h"
+#include "pi-task/pi-task.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,15 +19,6 @@
 
 #define PI_DEFAULT_TERMS 1000000u
 
-typedef void (*api_callback_t)(const command_t *command);
-
-typedef struct
-{
-    const char *name;
-    const char *help;
-    api_callback_t callback;
-
-} api_command_t;
 
 
 static bool parse_u32(const char *text, uint32_t *value)
@@ -366,8 +357,7 @@ static void cmd_pi(const command_t *command)
     }
 }
 
-
-static const api_command_t api_commands[] = {
+const api_command_t api_commands[] = {
 
     {
         "info",
@@ -436,61 +426,6 @@ static const api_command_t api_commands[] = {
     },
 };
 
-static const uint32_t api_command_count =
+
+const uint32_t api_command_count =
     sizeof(api_commands) / sizeof(api_commands[0]);
-
-
-void api_handle(const command_t *command)
-{
-    if (command == NULL)
-    {
-        return;
-    }
-
-    if (command->truncated)
-    {
-        printf(
-            "error: command longer than 63 characters or 4 arguments\n"
-        );
-
-        return;
-    }
-
-    if (command->name == NULL)
-    {
-        return;
-    }
-
-    if (strcmp(command->name, "help") == 0)
-    {
-        if (command->argc != 0)
-        {
-            printf("error: usage help\n");
-            return;
-        }
-
-        printf("%-17s%s\n", "help", "list of commands");
-
-        for (uint32_t i = 0; i < api_command_count; i++)
-        {
-            printf("%-17s%s\n",
-                   api_commands[i].name,
-                   api_commands[i].help);
-        }
-
-        return;
-    }
-
-    for (uint32_t i = 0; i < api_command_count; i++)
-    {
-        if (strcmp(command->name, api_commands[i].name) == 0)
-        {
-            api_commands[i].callback(command);
-
-            return;
-        }
-    }
-
-    printf("error: unknown command '%s', try help\n",
-           command->name);
-}

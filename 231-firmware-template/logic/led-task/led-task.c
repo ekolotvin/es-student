@@ -1,9 +1,8 @@
-#include "led-task.h"
+#include "led-task/led-task.h"
+
+#include "platform/platform.h"
 #include "systime/systime.h"
-#include "pico/stdlib.h"
 
-
-static const uint LED_PIN = 25;
 
 static led_state_t led_state = LED_STATE_OFF;
 
@@ -11,13 +10,19 @@ static uint32_t led_period_ms = 1000;
 
 static uint64_t last_toggle_us = 0;
 
+static bool led_on = false;
+
+
+static void led_set(bool on)
+{
+    led_on = on;
+
+    platform_led_set(on);
+}
+
 
 void led_task_init(void)
 {
-    gpio_init(LED_PIN);
-
-    gpio_set_dir(LED_PIN, GPIO_OUT);
-
     led_period_ms = 1000;
 
     led_task_set_state(LED_STATE_BLINK);
@@ -32,19 +37,19 @@ void led_task_set_state(led_state_t state)
     {
         case LED_STATE_OFF:
 
-            gpio_put(LED_PIN, false);
+            led_set(false);
 
             break;
 
         case LED_STATE_ON:
 
-            gpio_put(LED_PIN, true);
+            led_set(true);
 
             break;
 
         case LED_STATE_BLINK:
 
-            gpio_put(LED_PIN, true);
+            led_set(true);
 
             last_toggle_us = systime_us();
 
@@ -96,12 +101,13 @@ void led_task_handle(void)
                 &last_toggle_us,
                 (uint64_t)led_period_ms * 1000 / 2))
             {
-                gpio_put(LED_PIN, !gpio_get(LED_PIN));
+                led_set(!led_on);
             }
 
             break;
     }
 }
+
 
 void led_task_next_state(void)
 {

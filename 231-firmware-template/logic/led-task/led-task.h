@@ -3,10 +3,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+
 typedef enum
 {
     LED_STATE_OFF,
+
     LED_STATE_ON,
+
     LED_STATE_BLINK,
 
 } led_state_t;

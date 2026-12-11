@@ -12,8 +12,12 @@ pico_sdk_init()
 add_compile_options(-Wall)
 
 
+# Общие библиотеки курса
+
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
 
+
+# Выключатель профилирования
 
 target_compile_definitions(profiling PUBLIC
 
@@ -21,45 +25,80 @@ target_compile_definitions(profiling PUBLIC
 )
 
 
-add_executable(${PROJECT_NAME}
+# Аппаратная часть прибора
 
-    ${CMAKE_CURRENT_SOURCE_DIR}/main.c
+add_library(platform STATIC
 
-    ${CMAKE_CURRENT_SOURCE_DIR}/led-task/led-task.c
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/button-task/button-task.c
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/pi-task/pi-task.c
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/api/api.c
+    platform/platform.c
 )
 
-
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_include_directories(platform PUBLIC
 
     ${CMAKE_CURRENT_SOURCE_DIR}
+)
 
-    ${CMAKE_CURRENT_SOURCE_DIR}/led-task
+target_link_libraries(platform PRIVATE
 
-    ${CMAKE_CURRENT_SOURCE_DIR}/button-task
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/pi-task
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/api
+    pico_stdlib
 )
 
 
-target_link_libraries(${PROJECT_NAME}
+# Программная логика прибора
+
+add_library(logic STATIC
+
+    logic/api/api.c
+
+    logic/api/api-callbacks.c
+
+    logic/led-task/led-task.c
+
+    logic/button-task/button-task.c
+
+    logic/pi-task/pi-task.c
+)
+
+target_include_directories(logic PUBLIC
+
+    ${CMAKE_CURRENT_SOURCE_DIR}/logic
+)
+
+target_link_libraries(logic
+
+    PUBLIC
+
+        stdio_text_protocol
+
+    PRIVATE
+
+        platform
+
+        systime
+
+        profiling
+
+        device
+
+        logging
+)
+
+
+# Исполняемый файл прошивки
+
+add_executable(${PROJECT_NAME}
+
+    main.c
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
 
     pico_stdlib
 
-    stdio_text_protocol
+    platform
 
-    systime
+    logic
 
     profiling
-
-    device
 
     logging
 )

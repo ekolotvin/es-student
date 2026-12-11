@@ -1,23 +1,29 @@
-#include "pico/stdlib.h"
+#include "platform/platform.h"
 
-#include "led-task.h"
-#include "button-task.h"
-#include "pi-task.h"
+#include "led-task/led-task.h"
+#include "button-task/button-task.h"
+#include "pi-task/pi-task.h"
 
 #include "profiling/profiling.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
 #include "logging/log.h"
 
 #include "firmware.h"
-#include "api.h"
+#include "api/api.h"
+
+#include <stddef.h>
 
 
 typedef enum
 {
     STOPWATCH_LOOP,
+
     STOPWATCH_COMMAND,
+
     STOPWATCH_LED,
+
     STOPWATCH_BUTTON,
+
     STOPWATCH_PI,
 
 } stopwatch_id_t;
@@ -25,17 +31,12 @@ typedef enum
 
 int main(void)
 {
-    stdio_init_all();
+    platform_init();
+
 
     LOG_INF("%s %s\n",
             FIRMWARE_NAME,
             FIRMWARE_VERSION);
-
-    led_task_init();
-
-    button_task_init();
-
-    stdio_text_protocol_init();
 
 
 #if PROFILING_ENABLED
@@ -56,6 +57,13 @@ int main(void)
         STOPWATCH_PI, "pi");
 
 #endif
+
+
+    stdio_text_protocol_init();
+
+    led_task_init();
+
+    button_task_init(led_task_next_state);
 
 
     while (1)
