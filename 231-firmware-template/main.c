@@ -1,6 +1,7 @@
 #include "pico/stdlib.h"
 
 #include "led-task.h"
+#include "button-task.h"
 #include "profiling.h"
 #include "stdio-text-protocol.h"
 #include "api.h"
@@ -12,6 +13,8 @@ int main(void)
 
     led_task_init();
 
+    button_task_init();
+
     profiling_init();
 
     stdio_text_protocol_init();
@@ -21,6 +24,8 @@ int main(void)
         profiling_iteration();
 
         led_task_handle();
+
+        button_task_handle();
 
         const command_t *command =
             stdio_text_protocol_handle();
