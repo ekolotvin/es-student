@@ -1,8 +1,5 @@
 #include "device.h"
 
-#include <stdio.h>
-#include <stdint.h>
-
 #include "pico/unique_id.h"
 #include "pico/version.h"
 
@@ -10,13 +7,13 @@
 #include "hardware/regs/sysinfo.h"
 
 
-void device_info(void)
+void device_get_info(device_info_t *info)
 {
-    char serial[17];
+    info->board = DEVICE_BOARD;
 
     pico_get_unique_board_id_string(
-        serial,
-        sizeof(serial)
+        info->serial,
+        sizeof(info->serial)
     );
 
     volatile uint32_t *chip_id =
@@ -25,36 +22,17 @@ void device_info(void)
 
     uint32_t chip = *chip_id;
 
-    uint32_t manufacturer =
+    info->manufacturer =
         (chip & SYSINFO_CHIP_ID_MANUFACTURER_BITS)
         >> SYSINFO_CHIP_ID_MANUFACTURER_LSB;
 
-    uint32_t part =
+    info->part =
         (chip & SYSINFO_CHIP_ID_PART_BITS)
         >> SYSINFO_CHIP_ID_PART_LSB;
 
-    uint32_t revision =
+    info->revision =
         (chip & SYSINFO_CHIP_ID_REVISION_BITS)
         >> SYSINFO_CHIP_ID_REVISION_LSB;
 
-    printf("name: %s\n", DEVICE_NAME);
-
-    printf("version: %s\n", FIRMWARE_VERSION);
-
-    printf("project: %s\n", DEVICE_PROJECT);
-
-    printf("repo: %s\n", DEVICE_REPO);
-
-    printf("board: %s\n", DEVICE_BOARD);
-
-    printf("serial: %s\n", serial);
-
-    printf(
-        "chip: manufacturer 0x%03x, part 0x%04x, revision %u\n",
-        (unsigned)manufacturer,
-        (unsigned)part,
-        (unsigned)revision
-    );
-
-    printf("pico-sdk: %s\n", PICO_SDK_VERSION_STRING);
+    info->sdk_version = PICO_SDK_VERSION_STRING;
 }
