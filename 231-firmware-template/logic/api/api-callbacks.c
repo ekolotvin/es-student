@@ -155,7 +155,7 @@ static void cmd_profiling_reset(const command_t *command)
 
     profiling_reset();
 
-    printf("profiling: reset\n");
+    printf("profiling reset\n");
 
 #else
 
