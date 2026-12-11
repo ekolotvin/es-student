@@ -65,12 +65,14 @@ int main(void)
 
     button_task_init(
         PLATFORM_BUTTON_1,
-        led_task_next_state
+        led_task_next_state,
+        led_task_blink
     );
 
     button_task_init(
         PLATFORM_BUTTON_2,
-        led_task_next_period
+        led_task_next_period,
+        NULL
     );
 
 

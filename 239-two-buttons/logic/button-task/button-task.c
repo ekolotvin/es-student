@@ -7,6 +7,8 @@
 
 static const uint64_t DEBOUNCE_US = 20000;
 
+static const uint64_t LONG_PRESS_US = 1000000;
+
 
 typedef enum
 {
@@ -24,9 +26,15 @@ typedef struct
 
     uint64_t transition_us;
 
+    uint64_t press_start_us;
+
     uint32_t press_count;
 
+    bool long_press_reported;
+
     button_task_callback_t press_callback;
+
+    button_task_callback_t long_press_callback;
 
 } button_data_t;
 
@@ -36,7 +44,8 @@ static button_data_t buttons[PLATFORM_BUTTON_COUNT];
 
 void button_task_init(
     platform_button_t button,
-    button_task_callback_t on_press)
+    button_task_callback_t on_press,
+    button_task_callback_t on_long_press)
 {
     if ((unsigned)button >= PLATFORM_BUTTON_COUNT)
     {
@@ -46,9 +55,18 @@ void button_task_init(
     buttons[button] = (button_data_t)
     {
         .state = BUTTON_STATE_RELEASED,
+
         .transition_us = 0,
+
+        .press_start_us = 0,
+
         .press_count = 0,
+
+        .long_press_reported = false,
+
         .press_callback = on_press,
+
+        .long_press_callback = on_long_press,
     };
 }
 
@@ -90,7 +108,16 @@ static void button_handle_one(platform_button_t button)
 
                 data->press_count++;
 
-                if (data->press_callback != NULL)
+                data->press_start_us = now_us;
+
+                data->long_press_reported = false;
+
+
+                // Если долгое действие отсутствует,
+                // сообщаем о нажатии сразу.
+
+                if (data->long_press_callback == NULL &&
+                    data->press_callback != NULL)
                 {
                     data->press_callback();
                 }
@@ -108,6 +135,17 @@ static void button_handle_one(platform_button_t button)
                 data->state = BUTTON_STATE_RELEASING;
             }
 
+            else if (
+                data->long_press_callback != NULL &&
+                !data->long_press_reported &&
+                now_us - data->press_start_us >=
+                    LONG_PRESS_US)
+            {
+                data->long_press_reported = true;
+
+                data->long_press_callback();
+            }
+
             break;
 
 
@@ -122,6 +160,17 @@ static void button_handle_one(platform_button_t button)
                      DEBOUNCE_US)
             {
                 data->state = BUTTON_STATE_RELEASED;
+
+
+                // Короткое нажатие выполняется
+                // только при подтверждённом отпускании.
+
+                if (data->long_press_callback != NULL &&
+                    !data->long_press_reported &&
+                    data->press_callback != NULL)
+                {
+                    data->press_callback();
+                }
             }
 
             break;
