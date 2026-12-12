@@ -14,6 +14,7 @@
 #include "api/api.h"
 
 #include <stddef.h>
+#include "stream-task/stream-task.h"
 
 
 typedef enum
@@ -25,6 +26,7 @@ typedef enum
     STOPWATCH_PI,
     STOPWATCH_TELEMETRY,
     STOPWATCH_BLOCK,
+    STOPWATCH_STREAM,
 
 } stopwatch_id_t;
 
@@ -61,6 +63,8 @@ int main(void)
     profiling_stopwatch_init(
         STOPWATCH_BLOCK, "block");
 
+    profiling_stopwatch_init(STOPWATCH_STREAM, "stream");
+
 #endif
 
 
@@ -71,6 +75,10 @@ int main(void)
     button_task_init(led_task_next_state);
 
     telemetry_task_init(api_print_telemetry);
+
+    stream_task_init(api_send_frame);
+
+    
 
 
     while (1)
@@ -126,6 +134,14 @@ int main(void)
         profiling_stop(STOPWATCH_BLOCK);
 
 
+        profiling_start(STOPWATCH_STREAM);
+
+        stream_task_handle();
+
+        profiling_stop(STOPWATCH_STREAM);
+
+
         profiling_stop(STOPWATCH_LOOP);
+
     }
 }

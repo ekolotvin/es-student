@@ -18,7 +18,7 @@ add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
 
 target_compile_definitions(profiling PUBLIC
     PROFILING_ENABLED=1
-    PROFILING_STOPWATCH_COUNT=7
+    PROFILING_STOPWATCH_COUNT=8
 )
 
 
@@ -49,6 +49,7 @@ add_library(logic STATIC
     logic/pi-task/pi-task.c
     logic/telemetry-task/telemetry-task.c
     logic/block-task/block-task.c
+    logic/stream-task/stream-task.c
 )
 
 target_include_directories(logic PUBLIC

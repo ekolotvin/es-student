@@ -18,10 +18,12 @@
 #include <errno.h>
 #include "telemetry-task/telemetry-task.h"
 #include "block-task/block-task.h"
+#include "stream-task/stream-task.h"
 
 
 #define PI_DEFAULT_TERMS 1000000u
 #define TELEMETRY_DEFAULT_PERIOD_MS 100
+#define STREAM_BLINK_PERIOD_MS 250
 
 
 static bool parse_u32(const char *text, uint32_t *value)
@@ -68,6 +70,76 @@ void api_print_telemetry(
            record->temp_c);
 }
 
+void api_send_frame(
+    const stream_header_t *header,
+    const uint8_t *data,
+    uint32_t bytes
+)
+{
+    platform_write(header, sizeof(*header));
+
+    platform_write(data, bytes);
+}
+
+
+static void cmd_stream_start(const command_t *command)
+{
+    uint32_t bits = 16;
+
+    if (command->argc > 1)
+    {
+        printf("error: usage stream_start [8|16]\n");
+        return;
+    }
+
+    if (command->argc == 1)
+    {
+        if (!parse_u32(command->argv[0], &bits))
+        {
+            printf("error: usage stream_start [8|16]\n");
+            return;
+        }
+    }
+
+    if (bits != 8 && bits != 16)
+    {
+        printf("error: usage stream_start [8|16]\n");
+        return;
+    }
+
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN ||
+        !stream_task_start((uint8_t)bits))
+    {
+        printf("error: adc busy\n");
+        return;
+    }
+
+    platform_blink_start(STREAM_BLINK_PERIOD_MS);
+
+    led_task_set_state(LED_STATE_OFF);
+
+    printf("stream: started, %u Hz, %u bit\n",
+           (unsigned int)PLATFORM_SAMPLE_RATE_HZ,
+           (unsigned int)bits);
+}
+
+
+static void cmd_stream_stop(const command_t *command)
+{
+    (void)command;
+
+    if (stream_task_get_state() == STREAM_STATE_RUN)
+    {
+        stream_task_stop();
+
+        platform_blink_stop();
+    }
+
+    printf("stream: stopped, %u frames, %u samples, %u overruns\n",
+           (unsigned int)stream_task_get_frames(),
+           (unsigned int)stream_task_get_samples(),
+           (unsigned int)stream_task_get_overruns());
+}
 
 static void cmd_tm_start(const command_t *command)
 {
@@ -781,6 +853,16 @@ const api_command_t api_commands[] = {
     "dma_cap",
     "capture ADC block: dma_cap <N>",
     cmd_dma_cap
+    },
+    {
+    "stream_start",
+    "start ADC stream: stream_start [8|16]",
+    cmd_stream_start
+    },
+    {
+    "stream_stop",
+    "stop ADC stream",
+    cmd_stream_stop
     },
 };
 
