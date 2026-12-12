@@ -17,6 +17,7 @@
 #include <stdint.h>
 #include <errno.h>
 #include "telemetry-task/telemetry-task.h"
+#include "block-task/block-task.h"
 
 
 #define PI_DEFAULT_TERMS 1000000u
@@ -582,6 +583,75 @@ static void cmd_cap_dump(const command_t *command)
     }
 }
 
+static void print_dma_cap(
+    const uint16_t *samples,
+    uint32_t count,
+    uint32_t time_us)
+{
+    uint16_t min_code = samples[0];
+    uint16_t max_code = samples[0];
+
+    uint64_t sum = 0;
+
+    for (uint32_t i = 0; i < count; i++)
+    {
+        uint16_t code = samples[i];
+
+        if (code < min_code)
+        {
+            min_code = code;
+        }
+
+        if (code > max_code)
+        {
+            max_code = code;
+        }
+
+        sum += code;
+    }
+
+    float mean = (float)sum / count;
+
+    uint64_t expected_us =
+        (uint64_t)count * 1000000 /
+        PLATFORM_SAMPLE_RATE_HZ;
+
+    printf(
+        "dma_cap: %u samples in %u us, expected %llu us, min %u max %u mean %.1f\n",
+        (unsigned int)count,
+        (unsigned int)time_us,
+        (unsigned long long)expected_us,
+        (unsigned int)min_code,
+        (unsigned int)max_code,
+        mean
+    );
+}
+
+static void cmd_dma_cap(const command_t *command)
+{
+    uint32_t count;
+
+    if (command->argc != 1 ||
+        !parse_u32(command->argv[0], &count))
+    {
+        printf("error: usage dma_cap <N>\n");
+        return;
+    }
+
+    if (count == 0 || count > PLATFORM_BLOCK_MAX)
+    {
+        printf("error: N must be 1..8192\n");
+        return;
+    }
+
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN ||
+        !block_task_start(count, print_dma_cap))
+    {
+        printf("error: adc busy\n");
+        return;
+    }
+}
+
 const api_command_t api_commands[] = {
 
     {
@@ -705,6 +775,12 @@ const api_command_t api_commands[] = {
     "cap_dump",
     "dump captured ADC samples",
     cmd_cap_dump
+    },
+
+    {
+    "dma_cap",
+    "capture ADC block: dma_cap <N>",
+    cmd_dma_cap
     },
 };
 
