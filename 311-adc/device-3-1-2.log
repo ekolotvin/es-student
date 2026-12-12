@@ -1,0 +1,30 @@
+задание: 3.1.2
+проект: 311-adc
+устройство: 2e8a:000a
+серийный номер: E66098F29B1E9732
+порт: /dev/ttyACM0
+начало: 2026-12-12T05:09:07
+   0.000 --> 
+   0.502 --> info
+   0.552 <-- info
+   0.552 <-- name: es-adc
+   0.552 <-- version: 1.0.0
+   0.552 <-- project: 311-adc
+   0.552 <-- repo: https://github.com/ekolotvin/es-student
+   0.552 <-- board: pico
+   0.552 <-- serial: E66098F29B1E9732
+   0.552 <-- chip: manufacturer 0x927, part 0x0002, revision 1
+   0.552 <-- pico-sdk: 2.3.0
+   1.505 --> get_temp
+   1.555 <-- get_temp
+   1.555 <-- temp: 22.0 C
+   2.508 --> get_temp
+   2.558 <-- get_temp
+   2.558 <-- temp: 23.9 C
+   3.512 --> get_temp
+   3.562 <-- get_temp
+   3.562 <-- temp: 23.9 C
+   4.516 --> get_voltage
+   4.566 <-- get_voltage
+   4.566 <-- voltage: 0.587 V
+итог: отправлено кадров 6, принято строк 17

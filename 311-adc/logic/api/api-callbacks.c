@@ -57,6 +57,19 @@ static bool parse_u32(const char *text, uint32_t *value)
 }
 
 
+static void cmd_get_temp(const command_t *command)
+{
+    if (command->argc != 0)
+    {
+        printf("error: usage get_temp\n");
+        return;
+    }
+
+    float temp = platform_temp_read();
+
+    printf("temp: %.1f C\n", temp);
+}
+
 
 static void cmd_info(const command_t *command)
 {
@@ -379,6 +392,11 @@ const api_command_t api_commands[] = {
         cmd_info
     },
 
+    {
+        "get_temp",
+        "chip temperature, degrees Celsius",
+        cmd_get_temp
+    },
 
     {
         "get_voltage",
