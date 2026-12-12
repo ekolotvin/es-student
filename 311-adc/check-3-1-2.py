@@ -17,13 +17,13 @@ BACKSPACE = "\x7f"
 # Кадр команды и сколько секунд слушать ответ.
 STEPS = [
     ("\r", 0.5),
+    ("help\r", 1),
     ("info\r", 1),
     ("get_temp\r", 1),
     ("get_temp\r", 1),
     ("get_temp\r", 1),
     ("get_voltage\r", 1),
 ]
-
 
 def find_board():
     for port in list_ports.comports():
