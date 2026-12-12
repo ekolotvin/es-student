@@ -39,7 +39,7 @@ void api_handle(const command_t *command)
             return;
         }
 
-        printf("%-17s%s\n",
+        printf("%-20s %s\n",
                "help",
                "list of commands");
 
