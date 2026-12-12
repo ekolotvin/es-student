@@ -3,6 +3,7 @@
 #include "led-task/led-task.h"
 #include "button-task/button-task.h"
 #include "pi-task/pi-task.h"
+#include "telemetry-task/telemetry-task.h"
 
 #include "profiling/profiling.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
@@ -17,14 +18,11 @@
 typedef enum
 {
     STOPWATCH_LOOP,
-
     STOPWATCH_COMMAND,
-
     STOPWATCH_LED,
-
     STOPWATCH_BUTTON,
-
     STOPWATCH_PI,
+    STOPWATCH_TELEMETRY,
 
 } stopwatch_id_t;
 
@@ -32,7 +30,6 @@ typedef enum
 int main(void)
 {
     platform_init();
-
 
     LOG_INF("%s %s\n",
             FIRMWARE_NAME,
@@ -56,6 +53,9 @@ int main(void)
     profiling_stopwatch_init(
         STOPWATCH_PI, "pi");
 
+    profiling_stopwatch_init(
+        STOPWATCH_TELEMETRY, "telemetry");
+
 #endif
 
 
@@ -64,6 +64,8 @@ int main(void)
     led_task_init();
 
     button_task_init(led_task_next_state);
+
+    telemetry_task_init(api_print_telemetry);
 
 
     while (1)
@@ -103,6 +105,13 @@ int main(void)
         pi_task_handle();
 
         profiling_stop(STOPWATCH_PI);
+
+
+        profiling_start(STOPWATCH_TELEMETRY);
+
+        telemetry_task_handle();
+
+        profiling_stop(STOPWATCH_TELEMETRY);
 
 
         profiling_stop(STOPWATCH_LOOP);

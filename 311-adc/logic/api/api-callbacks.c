@@ -16,10 +16,11 @@
 #include <string.h>
 #include <stdint.h>
 #include <errno.h>
+#include "telemetry-task/telemetry-task.h"
 
 
 #define PI_DEFAULT_TERMS 1000000u
-
+#define TELEMETRY_DEFAULT_PERIOD_MS 100
 
 
 static bool parse_u32(const char *text, uint32_t *value)
@@ -56,6 +57,56 @@ static bool parse_u32(const char *text, uint32_t *value)
     return true;
 }
 
+
+void api_print_telemetry(
+    const telemetry_record_t *record)
+{
+    printf("tm: %llu %.3f %.1f\n",
+           (unsigned long long)record->time_us,
+           record->voltage_v,
+           record->temp_c);
+}
+
+
+static void cmd_tm_start(const command_t *command)
+{
+    uint32_t period_ms = TELEMETRY_DEFAULT_PERIOD_MS;
+
+    if (command->argc > 1)
+    {
+        printf("error: usage tm_start [<period_ms>]\n");
+        return;
+    }
+
+    if (command->argc == 1)
+    {
+        if (!parse_u32(command->argv[0], &period_ms))
+        {
+            printf("error: usage tm_start [<period_ms>]\n");
+            return;
+        }
+    }
+
+    if (!telemetry_task_start(period_ms))
+    {
+        printf("error: period_ms must be at least 10\n");
+        return;
+    }
+
+    printf("telemetry: started, period %u ms\n",
+           (unsigned int)period_ms);
+}
+
+
+
+static void cmd_tm_stop(const command_t *command)
+{
+    (void)command;
+
+    telemetry_task_stop();
+
+    printf("telemetry: stopped\n");
+}
 
 static void cmd_get_temp(const command_t *command)
 {
@@ -462,6 +513,18 @@ const api_command_t api_commands[] = {
         "button",
         "button state and press count",
         cmd_button
+    },
+
+    {
+    "tm_start",
+    "start telemetry: tm_start [period_ms]",
+    cmd_tm_start
+    },
+
+    {
+    "tm_stop",
+    "stop telemetry",
+    cmd_tm_stop
     },
 };
 
