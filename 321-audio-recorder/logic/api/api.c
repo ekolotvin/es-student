@@ -43,12 +43,13 @@ void api_handle(const command_t *command)
                "help",
                "list of commands");
 
+
         for (uint32_t i = 0;
-             i < api_command_count;
-             i++)
+            i < api_command_count;
+            i++)
         {
             printf(
-                "%-17s%s\n",
+                "%-20s %s\n",
                 api_commands[i].name,
                 api_commands[i].help
             );

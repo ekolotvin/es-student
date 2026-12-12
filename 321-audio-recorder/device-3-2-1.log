@@ -3,30 +3,30 @@
 устройство: 2e8a:000a
 серийный номер: E66098F29B1E9732
 порт: /dev/ttyACM0
-начало: 2026-12-12T23:52:28
+начало: 2026-12-12T23:59:11
    0.000 --> 
    0.502 --> help
-   0.504 <-- help
-   0.504 <-- help                 list of commands
-   0.504 <-- info             device passport
-   0.504 <-- get_temp         chip temperature, degrees Celsius
-   0.504 <-- get_voltage      voltage on GP26, ADC input 0
-   0.504 <-- uptime           time since reset
-   0.504 <-- pi_start         start pi calculation: pi_start [terms]
-   0.504 <-- pi               pi calculation result
-   0.504 <-- charge_on        start capacitor charging
-   0.504 <-- charge_off       start capacitor discharging
-   0.504 <-- profiling        show profiling results
-   0.504 <-- profiling_reset  reset profiling statistics
-   0.505 <-- led_enable       turn LED on
-   0.505 <-- led_disable      turn LED off
-   0.505 <-- led_blink        enable LED blinking
-   0.505 <-- led_period       set LED period: led_period <period_ms>
-   0.505 <-- button           button state and press count
-   0.505 <-- tm_start         start telemetry: tm_start [period_ms]
-   0.555 <-- tm_stop          stop telemetry
-   0.555 <-- timer_blink_startblink led by timer: timer_blink_start <period_ms>
-   0.555 <-- timer_blink_stop stop timer blink, number of toggles
+   0.503 <-- help
+   0.503 <-- help                 list of commands
+   0.503 <-- info                 device passport
+   0.503 <-- get_temp             chip temperature, degrees Celsius
+   0.503 <-- get_voltage          voltage on GP26, ADC input 0
+   0.503 <-- uptime               time since reset
+   0.504 <-- pi_start             start pi calculation: pi_start [terms]
+   0.504 <-- pi                   pi calculation result
+   0.504 <-- charge_on            start capacitor charging
+   0.504 <-- charge_off           start capacitor discharging
+   0.504 <-- profiling            show profiling results
+   0.505 <-- profiling_reset      reset profiling statistics
+   0.505 <-- led_enable           turn LED on
+   0.505 <-- led_disable          turn LED off
+   0.505 <-- led_blink            enable LED blinking
+   0.505 <-- led_period           set LED period: led_period <period_ms>
+   0.505 <-- button               button state and press count
+   0.555 <-- tm_start             start telemetry: tm_start [period_ms]
+   0.555 <-- tm_stop              stop telemetry
+   0.555 <-- timer_blink_start    blink led by timer: timer_blink_start <period_ms>
+   0.555 <-- timer_blink_stop     stop timer blink, number of toggles
    1.508 --> info
    1.558 <-- info
    1.558 <-- name: es-recorder
@@ -37,41 +37,41 @@
    1.558 <-- serial: E66098F29B1E9732
    1.558 <-- chip: manufacturer 0x927, part 0x0002, revision 1
    1.558 <-- pico-sdk: 2.3.0
-   2.513 --> timer_blink_start 250
-   2.563 <-- timer_blink_start 250
-   2.563 <-- timer_blink: started, period 250 ms
-   3.518 --> pi_start 3000000
-   3.568 <-- pi_start 3000000
-   3.568 <-- pi: started, 3000000 terms
-   4.522 --> uptime
-   4.572 <-- uptime
-   4.572 <-- uptime: 10691 ms
-   5.526 --> info
-   5.576 <-- info
-   5.576 <-- name: es-recorder
-   5.576 <-- version: 1.0.0
-   5.576 <-- project: 321-audio-recorder
-   5.576 <-- repo: https://github.com/ekolotvin/es-student
-   5.576 <-- board: pico
-   5.576 <-- serial: E66098F29B1E9732
-   5.576 <-- chip: manufacturer 0x927, part 0x0002, revision 1
-   5.576 <-- pico-sdk: 2.3.0
-   6.530 --> pi
-   6.580 <-- pi
-   6.580 <-- pi: running
-   8.539 --> timer_blink_stop
-   8.589 <-- timer_blink_stop
-   8.589 <-- timer_blink: stopped, 24 toggles
-   9.544 --> timer_blink_start 100
-   9.594 <-- timer_blink_start 100
-   9.594 <-- timer_blink: started, period 100 ms
-  11.553 --> timer_blink_stop
-  11.603 <-- timer_blink_stop
-  11.603 <-- timer_blink: stopped, 20 toggles
-  12.558 --> timer_blink_start 5
-  12.608 <-- timer_blink_start 5
-  12.608 <-- error: period_ms must be 10..60000
-  13.060 --> timer_blink_start
-  13.111 <-- timer_blink_start
-  13.111 <-- error: usage timer_blink_start <period_ms>
+   2.511 --> timer_blink_start 250
+   2.561 <-- timer_blink_start 250
+   2.561 <-- timer_blink: started, period 250 ms
+   3.515 --> pi_start 3000000
+   3.565 <-- pi_start 3000000
+   3.565 <-- pi: started, 3000000 terms
+   4.518 --> uptime
+   4.568 <-- uptime
+   4.569 <-- uptime: 10091 ms
+   5.522 --> info
+   5.572 <-- info
+   5.572 <-- name: es-recorder
+   5.572 <-- version: 1.0.0
+   5.572 <-- project: 321-audio-recorder
+   5.572 <-- repo: https://github.com/ekolotvin/es-student
+   5.572 <-- board: pico
+   5.572 <-- serial: E66098F29B1E9732
+   5.572 <-- chip: manufacturer 0x927, part 0x0002, revision 1
+   5.572 <-- pico-sdk: 2.3.0
+   6.526 --> pi
+   6.576 <-- pi
+   6.576 <-- pi: running
+   8.534 --> timer_blink_stop
+   8.584 <-- timer_blink_stop
+   8.584 <-- timer_blink: stopped, 24 toggles
+   9.537 --> timer_blink_start 100
+   9.587 <-- timer_blink_start 100
+   9.587 <-- timer_blink: started, period 100 ms
+  11.545 --> timer_blink_stop
+  11.595 <-- timer_blink_stop
+  11.596 <-- timer_blink: stopped, 20 toggles
+  12.549 --> timer_blink_start 5
+  12.599 <-- timer_blink_start 5
+  12.600 <-- error: period_ms must be 10..60000
+  13.052 --> timer_blink_start
+  13.102 <-- timer_blink_start
+  13.102 <-- error: usage timer_blink_start <period_ms>
 итог: отправлено кадров 13, принято строк 57
