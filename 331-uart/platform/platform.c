@@ -82,8 +82,7 @@ void platform_init(void)
 
     platform_uart_loop_set(false);
 
-    irq_set_exclusive_handler(
-        UART0_IRQ, on_uart0_rx);
+    irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
 
     irq_set_enabled(UART0_IRQ, true);
 }
