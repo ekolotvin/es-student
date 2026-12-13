@@ -69,3 +69,6 @@ bool platform_watchdog_enable(uint32_t timeout_ms);
 void platform_watchdog_feed(void);
 
 bool platform_watchdog_caused_reset(uint32_t *restarts);
+
+// Перевод кода АЦП в напряжение
+float platform_adc_volts(float code);

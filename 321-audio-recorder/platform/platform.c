@@ -606,3 +606,8 @@ bool platform_watchdog_caused_reset(uint32_t *restarts)
 
     return watchdog_reset;
 }
+
+float platform_adc_volts(float code)
+{
+    return code * ADC_VREF_V / ADC_LEVELS;
+}
