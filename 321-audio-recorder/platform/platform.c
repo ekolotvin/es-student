@@ -6,6 +6,7 @@
 
 #include "pico/stdlib.h"
 #include "hardware/adc.h"
+#include "hardware/watchdog.h"
 
 static const uint LED_PIN = 25;
 static const uint BUTTON_PIN = 15;
@@ -20,6 +21,11 @@ static const uint BUTTON_PIN = 15;
 #define TONE_COUNT_HZ 1000000
 
 #define CHARGE_PIN 22
+#define WATCHDOG_MAX_MS 8388
+
+static bool watchdog_reset;
+
+static uint32_t watchdog_restarts;
 
 static uint tone_slice;
 static uint tone_channel;
@@ -132,6 +138,19 @@ static void on_block_done(void)
 
 void platform_init(void)
 {
+    // Определяем причину предыдущего сброса
+    watchdog_reset = watchdog_enable_caused_reboot();
+
+    if (watchdog_reset)
+    {
+        watchdog_hw->scratch[0]++;
+    }
+    else
+    {
+        watchdog_hw->scratch[0] = 0;
+    }
+
+    watchdog_restarts = watchdog_hw->scratch[0];
     stdio_init_all();
 
     // Управление RC-цепью
@@ -559,4 +578,31 @@ bool platform_tone_set(uint32_t freq_hz)
         (uint16_t)(period_us / 2));
 
     return true;
+}
+
+bool platform_watchdog_enable(uint32_t timeout_ms)
+{
+    if (timeout_ms == 0 ||
+        timeout_ms > WATCHDOG_MAX_MS)
+    {
+        return false;
+    }
+
+    watchdog_enable(timeout_ms, true);
+
+    return true;
+}
+
+
+void platform_watchdog_feed(void)
+{
+    watchdog_update();
+}
+
+
+bool platform_watchdog_caused_reset(uint32_t *restarts)
+{
+    *restarts = watchdog_restarts;
+
+    return watchdog_reset;
 }

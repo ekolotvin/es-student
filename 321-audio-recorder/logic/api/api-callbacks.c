@@ -724,6 +724,34 @@ static void cmd_dma_cap(const command_t *command)
     }
 }
 
+static void cmd_hang(const command_t *command)
+{
+    printf("hang: superloop stopped\n");
+
+    while (1)
+    {
+    }
+}
+
+static void cmd_reset_reason(const command_t *command)
+{
+    uint32_t restarts;
+
+    bool watchdog_reset =
+        platform_watchdog_caused_reset(&restarts);
+
+    if (watchdog_reset)
+    {
+        printf("reset: watchdog, restarts %u\n",
+               (unsigned int)restarts);
+    }
+    else
+    {
+        printf("reset: other, restarts %u\n",
+               (unsigned int)restarts);
+    }
+}
+
 static void cmd_generate_tone(const command_t *command)
 {
     uint32_t freq_hz;
@@ -752,6 +780,29 @@ static void cmd_generate_tone(const command_t *command)
         printf("tone: %u Hz\n",
                (unsigned int)freq_hz);
     }
+}
+
+static void cmd_wdt_enable(const command_t *command)
+{
+    uint32_t timeout_ms;
+
+    if (command->argc != 1 ||
+        !parse_u32(command->argv[0], &timeout_ms))
+    {
+        printf("error: usage wdt_enable <timeout_ms>\n");
+
+        return;
+    }
+
+    if (!platform_watchdog_enable(timeout_ms))
+    {
+        printf("error: timeout_ms must be 1..8388\n");
+
+        return;
+    }
+
+    printf("wdt: enabled, timeout %u ms\n",
+           (unsigned int)timeout_ms);
 }
 
 const api_command_t api_commands[] = {
@@ -899,6 +950,22 @@ const api_command_t api_commands[] = {
     "generate_tone",
     "generate test tone: generate_tone <Hz>",
     cmd_generate_tone
+    },
+
+    {
+    "wdt_enable",
+    "enable watchdog: wdt_enable <timeout_ms>",
+    cmd_wdt_enable
+    },
+    {
+    "hang",
+    "stop superloop",
+    cmd_hang
+    },
+    {
+    "reset_reason",
+    "last reset reason and restart count",
+    cmd_reset_reason
     },
 };
 

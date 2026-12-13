@@ -38,6 +38,7 @@ target_link_libraries(platform PRIVATE
     hardware_dma
     hardware_pwm
     hardware_clocks
+    hardware_watchdog
 )
 
 
