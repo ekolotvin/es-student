@@ -1,6 +1,8 @@
 #include "platform.h"
 #include "hardware/dma.h"
 #include "hardware/irq.h"
+#include "hardware/pwm.h"
+#include "hardware/clocks.h"
 
 #include "pico/stdlib.h"
 #include "hardware/adc.h"
@@ -13,9 +15,14 @@ static const uint BUTTON_PIN = 15;
 #define ADC_TEMP_CHANNEL 4
 #define ADC_VREF_V 3.3f
 #define ADC_LEVELS 4096
+#define TONE_PIN 20
+
+#define TONE_COUNT_HZ 1000000
 
 #define CHARGE_PIN 22
 
+static uint tone_slice;
+static uint tone_channel;
 static repeating_timer_t blink_timer;
 static bool blink_running;
 static volatile bool blink_on;
@@ -159,6 +166,22 @@ void platform_init(void)
 
     irq_set_exclusive_handler(DMA_IRQ_0, on_stream_buffer);
     irq_set_enabled(DMA_IRQ_0, true);
+    // Инициализация генератора испытательного сигнала
+
+    gpio_set_function(TONE_PIN, GPIO_FUNC_PWM);
+
+    tone_slice = pwm_gpio_to_slice_num(TONE_PIN);
+
+    tone_channel = pwm_gpio_to_channel(TONE_PIN);
+
+    float divider =
+        (float)clock_get_hz(clk_sys) / TONE_COUNT_HZ;
+
+    pwm_set_clkdiv(tone_slice, divider);
+
+    pwm_set_chan_level(tone_slice, tone_channel, 0);
+
+    pwm_set_enabled(tone_slice, true);
 }
 
 
@@ -508,4 +531,32 @@ uint32_t platform_stream_overruns(void)
 void platform_write(const void *data, uint32_t bytes)
 {
     stdio_put_string((const char *)data, (int)bytes, false, false);
+}
+
+bool platform_tone_set(uint32_t freq_hz)
+{
+    if (freq_hz == 0)
+    {
+        pwm_set_chan_level(
+            tone_slice, tone_channel, 0);
+
+        return true;
+    }
+
+    if (freq_hz < 20 || freq_hz > 20000)
+    {
+        return false;
+    }
+
+    uint32_t period_us = TONE_COUNT_HZ / freq_hz;
+
+    pwm_set_wrap(
+        tone_slice, (uint16_t)(period_us - 1));
+
+    pwm_set_chan_level(
+        tone_slice,
+        tone_channel,
+        (uint16_t)(period_us / 2));
+
+    return true;
 }
