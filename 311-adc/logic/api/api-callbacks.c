@@ -435,6 +435,25 @@ static void cmd_get_voltage(const command_t *command)
     printf("voltage: %.3f V\n", voltage);
 }
 
+static void cmd_charge_on(const command_t *command)
+{
+    (void)command;
+
+    platform_charge_set(true);
+
+    printf("charge: on\n");
+}
+
+
+static void cmd_charge_off(const command_t *command)
+{
+    (void)command;
+
+    platform_charge_set(false);
+
+    printf("charge: off\n");
+}
+
 const api_command_t api_commands[] = {
 
     {
@@ -471,6 +490,17 @@ const api_command_t api_commands[] = {
         "pi",
         "pi calculation result",
         cmd_pi
+    },
+
+    {
+    "charge_on",
+    "start capacitor charging",
+    cmd_charge_on
+    },
+    {
+    "charge_off",
+    "start capacitor discharging",
+    cmd_charge_off
     },
 
     {
