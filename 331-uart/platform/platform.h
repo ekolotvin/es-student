@@ -63,3 +63,5 @@ void platform_uart_parity_set(
     platform_uart_t uart,
     platform_parity_t parity
 );
+
+void platform_uart_rx_irq_set(bool on);

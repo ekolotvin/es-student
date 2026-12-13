@@ -1,11 +1,11 @@
-[  1%] Built target bs2_default
 [  1%] Built target logging
+[  1%] Built target bs2_default
 [  2%] Built target bs2_default_library
-[ 32%] Built target systime
-[ 32%] Built target device
-[ 32%] Building C object CMakeFiles/platform.dir/platform/platform.c.o
-[ 47%] Built target stdio_text_protocol
-[ 62%] Built target profiling
+[ 17%] Built target systime
+[ 32%] Built target stdio_text_protocol
+[ 46%] Built target profiling
+[ 62%] Built target device
+[ 62%] Building C object CMakeFiles/platform.dir/platform/platform.c.o
 [ 63%] Linking CXX static library libplatform.a
 [ 77%] Built target platform
 [ 78%] Building C object CMakeFiles/logic.dir/logic/led-task/led-task.c.o
