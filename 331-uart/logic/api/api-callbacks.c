@@ -3,7 +3,7 @@
 #include "device/device.h"
 #include "profiling/profiling.h"
 #include "systime/systime.h"
-
+#include "block-task/block-task.h"
 #include "firmware.h"
 
 #include "led-task/led-task.h"
@@ -21,11 +21,21 @@
 
 #include <ctype.h>
 
-
+#define SCOPE_SAMPLES PLATFORM_BLOCK_MAX
+#define SCOPE_BAUD_MIN 9600
+#define SCOPE_TEXT_MAX 4
 #define PI_DEFAULT_TERMS 1000000u
 #define ECHO_MAX_TEXT 32
 #define LINK_BASE_BAUD 115200
 #define BLOCK_SIZE 64
+
+static uint32_t scope_baud;
+
+static uint8_t scope_rx[SCOPE_TEXT_MAX];
+
+static size_t scope_rx_size;
+
+static uint32_t scope_rx_errors;
 
 static const char text_line[] =
     "0123456789ABCDEFGHIJKLMNOPQRSTUV";
@@ -811,6 +821,130 @@ static void cmd_block(const command_t *command)
     }
 }
 
+static void print_scope_rx(
+    const uint8_t *data,
+    size_t size,
+    uint32_t errors)
+{
+    scope_rx_size =
+        size > SCOPE_TEXT_MAX
+        ? SCOPE_TEXT_MAX
+        : size;
+
+    memcpy(
+        scope_rx,
+        data,
+        scope_rx_size);
+
+    scope_rx_errors = errors;
+}
+
+static void print_scope(
+    const uint16_t *samples,
+    uint32_t count,
+    uint32_t elapsed_us)
+{
+    (void)elapsed_us;
+
+    platform_uart_baud_set(
+        PLATFORM_UART0, LINK_BASE_BAUD);
+
+    platform_uart_baud_set(
+        PLATFORM_UART1, LINK_BASE_BAUD);
+
+    printf(
+        "scope: %u samples, %u Hz, %u baud, uart1 ",
+        (unsigned int)count,
+        (unsigned int)PLATFORM_SAMPLE_RATE_HZ,
+        (unsigned int)scope_baud
+    );
+
+    print_bytes(
+        scope_rx,
+        scope_rx_size);
+
+    printf(" ");
+
+    print_errors(scope_rx_errors);
+
+    printf("\n");
+
+    for (uint32_t i = 0; i < count; i++)
+    {
+        printf(
+            "%u",
+            (unsigned int)samples[i]);
+
+        if ((i + 1) % 16 == 0 ||
+            i + 1 == count)
+        {
+            printf("\n");
+        }
+        else
+        {
+            printf(" ");
+        }
+    }
+
+    printf("scope: end\n");
+}
+
+static void cmd_scope(const command_t *command)
+{
+    uint32_t baud;
+
+    if (command->argc != 2 ||
+        !parse_u32(command->argv[0], &baud) ||
+        baud < SCOPE_BAUD_MIN ||
+        baud > LINK_BASE_BAUD ||
+        strlen(command->argv[1]) == 0 ||
+        strlen(command->argv[1]) > SCOPE_TEXT_MAX)
+    {
+        printf("error: usage scope <baud> <text>\n");
+
+        return;
+    }
+
+    const char *text = command->argv[1];
+
+    scope_baud = baud;
+
+    scope_rx_size = 0;
+
+    scope_rx_errors = 0;
+
+    platform_uart_baud_set(
+        PLATFORM_UART0, baud);
+
+    platform_uart_baud_set(
+        PLATFORM_UART1, baud);
+
+    if (!block_task_start(
+            SCOPE_SAMPLES,
+            print_scope))
+    {
+        platform_uart_baud_set(
+            PLATFORM_UART0, LINK_BASE_BAUD);
+
+        platform_uart_baud_set(
+            PLATFORM_UART1, LINK_BASE_BAUD);
+
+        printf("error: adc busy\n");
+
+        return;
+    }
+
+    if (!uart_task_start(
+            PLATFORM_UART0,
+            PLATFORM_UART1,
+            (const uint8_t *)text,
+            strlen(text),
+            print_scope_rx))
+    {
+        printf("error: uart is busy\n");
+    }
+}
+
 const api_command_t api_commands[] = {
     { "edge", "rise and fall of the RC line: edge pp|od", cmd_edge },
 
@@ -892,6 +1026,7 @@ const api_command_t api_commands[] = {
     { "parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity },
     
     { "block", "64 bytes from UART1 to UART0: block irq|poll", cmd_block },
+    { "scope", "UART0 line on ADC: scope <baud> <text>", cmd_scope },
 };
 
 

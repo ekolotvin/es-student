@@ -1,4 +1,5 @@
 #include "platform/platform.h"
+#include "block-task/block-task.h"
 
 #include "led-task/led-task.h"
 #include "button-task/button-task.h"
@@ -31,6 +32,7 @@ typedef enum
     STOPWATCH_EDGE,
 
     STOPWATCH_UART,
+    STOPWATCH_BLOCK,
 
 } stopwatch_id_t;
 
@@ -63,6 +65,8 @@ int main(void)
         STOPWATCH_PI, "pi");
 
     profiling_stopwatch_init(STOPWATCH_EDGE, "edge");
+
+    profiling_stopwatch_init(STOPWATCH_BLOCK, "block");
 
 #endif
 
@@ -119,6 +123,16 @@ int main(void)
         uart_task_handle();
 
         profiling_stop(STOPWATCH_UART);
+
+        #if PROFILING_ENABLED
+            profiling_start(STOPWATCH_BLOCK);
+        #endif
+
+        block_task_handle();
+
+        #if PROFILING_ENABLED
+            profiling_stop(STOPWATCH_BLOCK);
+        #endif
 
         profiling_stop(STOPWATCH_EDGE);
 

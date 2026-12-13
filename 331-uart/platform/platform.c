@@ -4,9 +4,22 @@
 #include "hardware/adc.h"
 #include "hardware/uart.h"
 #include "hardware/irq.h"
-
+#include "hardware/dma.h"
 
 #define RX_BUFFER_SIZE 128
+
+static int block_dma_channel;
+
+static uint16_t block_buffer[PLATFORM_BLOCK_MAX];
+
+static volatile bool block_ready = false;
+
+static volatile bool block_running = false;
+
+static uint32_t block_start_us;
+
+static volatile uint32_t block_elapsed_us;
+
 static const uint LED_PIN = 25;
 static const uint BUTTON_PIN = 15;
 static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
@@ -44,6 +57,56 @@ static void on_uart0_rx(void)
             rx_buffer[rx_count++] = byte;
         }
     }
+}
+
+static void adc_free_running(void)
+{
+    adc_run(false);
+
+    adc_fifo_drain();
+
+    adc_select_input(ADC_CHANNEL);
+
+    adc_fifo_setup(
+        true,
+        true,
+        1,
+        false,
+        false
+    );
+
+    adc_set_clkdiv(0);
+}
+
+static void adc_one_shot(void)
+{
+    adc_run(false);
+
+    adc_fifo_drain();
+
+    adc_fifo_setup(
+        false,
+        false,
+        1,
+        false,
+        false
+    );
+
+    adc_set_clkdiv(0);
+}
+
+static void on_block_done(void)
+{
+    dma_hw->ints1 = 1u << block_dma_channel;
+
+    block_elapsed_us =
+        time_us_32() - block_start_us;
+
+    adc_one_shot();
+
+    block_running = false;
+
+    block_ready = true;
 }
 
 void platform_init(void)
@@ -85,6 +148,17 @@ void platform_init(void)
     irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
 
     irq_set_enabled(UART0_IRQ, true);
+
+        block_dma_channel =
+        dma_claim_unused_channel(true);
+
+    dma_channel_set_irq1_enabled(
+        block_dma_channel, true);
+
+    irq_set_exclusive_handler(DMA_IRQ_1, on_block_done);
+
+    irq_set_enabled(DMA_IRQ_1, true);
+
 }
 
 void platform_led_set(bool on)
@@ -257,4 +331,69 @@ void platform_uart_parity_set(
 void platform_uart_rx_irq_set(bool on)
 {
     uart_set_irqs_enabled(uart0, on, false);
+}
+
+bool platform_block_start(uint32_t count)
+{
+    if (block_running ||
+        count == 0 ||
+        count > PLATFORM_BLOCK_MAX)
+    {
+        return false;
+    }
+
+    block_ready = false;
+
+    block_running = true;
+
+    adc_free_running();
+
+    dma_channel_config config =
+        dma_channel_get_default_config(
+            block_dma_channel);
+
+    channel_config_set_transfer_data_size(
+        &config, DMA_SIZE_16);
+
+    channel_config_set_read_increment(
+        &config, false);
+
+    channel_config_set_write_increment(
+        &config, true);
+
+    channel_config_set_dreq(
+        &config, DREQ_ADC);
+
+    dma_channel_configure(
+        block_dma_channel,
+        &config,
+        block_buffer,
+        &adc_hw->fifo,
+        count,
+        false
+    );
+
+    block_start_us = time_us_32();
+
+    dma_start_channel_mask(
+        1u << block_dma_channel);
+
+    adc_run(true);
+
+    return true;
+}
+
+bool platform_block_done(void)
+{
+    return block_ready;
+}
+
+const uint16_t *platform_block_samples(void)
+{
+    return block_buffer;
+}
+
+uint32_t platform_block_time_us(void)
+{
+    return block_elapsed_us;
 }
