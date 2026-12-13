@@ -13,6 +13,7 @@
 #include "api/api.h"
 
 #include <stddef.h>
+#include "uart-task/uart-task.h"
 
 
 typedef enum
@@ -28,6 +29,8 @@ typedef enum
     STOPWATCH_PI,
 
     STOPWATCH_EDGE,
+
+    STOPWATCH_UART,
 
 } stopwatch_id_t;
 
@@ -111,8 +114,14 @@ int main(void)
 
         edge_task_handle();
 
+        profiling_start(STOPWATCH_UART);
+
+        uart_task_handle();
+
+        profiling_stop(STOPWATCH_UART);
+
         profiling_stop(STOPWATCH_EDGE);
-        
+
 
         profiling_stop(STOPWATCH_PI);
 

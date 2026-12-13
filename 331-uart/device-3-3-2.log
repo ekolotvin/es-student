@@ -1,0 +1,62 @@
+задание: 3.3.2
+проект: 331-uart
+устройство: 2e8a:000a
+серийный номер: E66098F29B1E9732
+порт: /dev/ttyACM0
+начало: 2026-12-13T14:36:24
+   0.000 --> 
+   0.501 --> help
+   0.503 <-- help
+   0.503 <-- help             list of commands
+   0.503 <-- edge             rise and fall of the RC line: edge pp|od
+   0.503 <-- info             device passport
+   0.503 <-- uptime           time since reset
+   0.503 <-- pi_start         start pi calculation: pi_start [terms]
+   0.504 <-- pi               pi calculation result
+   0.504 <-- profiling        show profiling results
+   0.504 <-- profiling_reset  reset profiling statistics
+   0.504 <-- led_enable       turn LED on
+   0.504 <-- led_disable      turn LED off
+   0.504 <-- led_blink        enable LED blinking
+   0.504 <-- led_period       set LED period: led_period <period_ms>
+   0.554 <-- button           button state and press count
+   0.554 <-- loop             UART0 loopback: loop internal|pins
+   0.554 <-- echo             text through UART0 and back: echo <text>
+   1.508 --> info
+   1.558 <-- info
+   1.558 <-- name: es-uart
+   1.558 <-- version: 1.0.0
+   1.558 <-- project: 331-uart
+   1.558 <-- repo: https://github.com/ekolotvin/es-student
+   1.558 <-- board: pico
+   1.558 <-- serial: E66098F29B1E9732
+   1.558 <-- chip: manufacturer 0x927, part 0x0002, revision 1
+   1.558 <-- pico-sdk: 2.3.0
+   2.514 --> loop internal
+   2.564 <-- loop internal
+   2.564 <-- loop: internal
+   3.016 --> echo ping
+   3.066 <-- echo ping
+   3.066 <-- rx: ping err: none
+   3.519 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.569 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.569 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   4.021 --> loop pins
+   4.072 <-- loop pins
+   4.072 <-- loop: pins
+   4.524 --> echo ping
+   4.574 <-- echo ping
+   4.574 <-- rx: ping err: none
+   5.026 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.076 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.076 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   5.528 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   5.579 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   5.579 <-- error: text longer than 32
+   6.031 --> echo
+   6.081 <-- echo
+   6.081 <-- error: usage echo <text>
+   6.533 --> loop xx
+   6.583 <-- loop xx
+   6.583 <-- error: usage loop internal|pins
+итог: отправлено кадров 12, принято строк 43

@@ -15,7 +15,7 @@ add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
 
 target_compile_definitions(profiling PUBLIC
     PROFILING_ENABLED=1
-    PROFILING_STOPWATCH_COUNT=6
+    PROFILING_STOPWATCH_COUNT=7
 )
 
 add_library(platform STATIC
@@ -29,6 +29,7 @@ target_include_directories(platform PUBLIC
 target_link_libraries(platform PRIVATE
     pico_stdlib
     hardware_adc
+    hardware_uart
 )
 
 add_library(logic STATIC
@@ -38,6 +39,7 @@ add_library(logic STATIC
     logic/button-task/button-task.c
     logic/pi-task/pi-task.c
     logic/edge-task/edge-task.c
+    logic/uart-task/uart-task.c
 )
 
 target_include_directories(logic PUBLIC
